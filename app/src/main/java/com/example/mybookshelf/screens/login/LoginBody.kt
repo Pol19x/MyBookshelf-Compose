@@ -44,12 +44,11 @@ fun UserName(userName: String, onNameChange: (String) -> Unit) {
 }
 
 @Composable
-fun Password() {
-    var password by rememberSaveable { mutableStateOf("") }
+fun Password(password: String, onPasswordChange: (String) -> Unit) {
     var passVisibility by rememberSaveable { mutableStateOf(false) }
     TextField(
         value = password,
-        onValueChange = { password = it },
+        onValueChange = { onPasswordChange(it) },
         placeholder = {
             Text(
                 text = "Password",

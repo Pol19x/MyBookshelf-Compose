@@ -17,9 +17,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -28,7 +26,7 @@ import com.example.mybookshelf.R
 import kotlin.system.exitProcess
 
 @Composable
-fun LoginScreen(goToLogin: (String) -> Unit) {
+fun LoginScreen(loginViewModel: LoginViewModel, goToHome: (String) -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
         Scaffold {innerPadding ->
             Column(modifier = Modifier
@@ -49,7 +47,10 @@ fun LoginScreen(goToLogin: (String) -> Unit) {
                     .weight(1f),
                     contentAlignment = Alignment.TopCenter
                 ) {
-                    Body(goToLogin)
+                    Body(
+                        goToHome = goToHome,
+                        loginViewModel = loginViewModel
+                    )
                     Footer(Modifier.align(Alignment.BottomCenter))
                 }
             }
@@ -79,17 +80,24 @@ fun Logo(modifier: Modifier) {
 }
 
 @Composable
-fun Body(goToLogin: (String) -> Unit) {
-    var userName by rememberSaveable { mutableStateOf("") }
+fun Body(goToHome: (String) -> Unit, loginViewModel: LoginViewModel) {
+    val userName by loginViewModel.userName.observeAsState("")
+    val password by loginViewModel.password.observeAsState("")
     Column(modifier = Modifier
         .fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        UserName(userName) { userName = it }
-        Password()
+        UserName(userName) {loginViewModel.onLoginChange(
+            userName = it,
+            password = password
+        )}
+        Password(password) {loginViewModel.onLoginChange(
+            userName = userName,
+            password = it
+        )}
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             RegisterButton()
-            LoginButton(userName, goToLogin)
+            LoginButton(userName, goToHome)
         }
         HorizontalDivider(modifier = Modifier
             .padding(18.dp),
