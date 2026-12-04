@@ -27,7 +27,7 @@ import com.example.mybookshelf.ui.theme.Main
 import com.example.mybookshelf.ui.theme.Secondary
 
 @Composable
-fun HomeScreen(userName: String, onBack: () -> NavKey) {
+fun HomeScreen(userName: String, homeViewModel: HomeViewModel, onBack: () -> NavKey) {
     Scaffold {innerPadding ->
         Box(modifier = Modifier
             .fillMaxSize()
@@ -51,7 +51,9 @@ fun HomeScreen(userName: String, onBack: () -> NavKey) {
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Bienvenido ${getNameCleared(userName)}",
+                        text = "Bienvenido ${
+                            homeViewModel.getNameCleared(userName)
+                        }",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
@@ -71,10 +73,4 @@ fun HomeScreen(userName: String, onBack: () -> NavKey) {
             }
         }
     }
-}
-
-// Está función no debería de estar aquí, sino en el controlador (siguiendo el MVC)
-fun getNameCleared(oldName: String): String {
-    val listParts = oldName.split("@")
-    return listParts[0]
 }
