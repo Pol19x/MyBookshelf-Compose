@@ -8,12 +8,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,33 +27,28 @@ import kotlin.system.exitProcess
 
 @Composable
 fun LoginScreen(loginViewModel: LoginViewModel, goToHome: (String) -> Unit) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        Scaffold {innerPadding ->
-            Column(modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-            ) {
-                Box(modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                    contentAlignment = Alignment.TopEnd
-                ) {
-                    Header()
-                    Logo(modifier = Modifier.align(Alignment.Center))
-                }
-
-                Box(modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                    contentAlignment = Alignment.TopCenter
-                ) {
-                    Body(
-                        goToHome = goToHome,
-                        loginViewModel = loginViewModel
-                    )
-                    Footer(Modifier.align(Alignment.BottomCenter))
-                }
-            }
+    Column(modifier = Modifier
+        .fillMaxSize()
+        .statusBarsPadding() // Mas eficiente que hacer Scaffold {innerPadding -> }
+    ) {
+        Box(modifier = Modifier
+            .fillMaxWidth()
+            .weight(1f),
+            contentAlignment = Alignment.TopEnd
+        ) {
+            Header()
+            Logo(modifier = Modifier.align(Alignment.Center))
+        }
+        Box(modifier = Modifier
+            .fillMaxWidth()
+            .weight(1f),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Body(
+                goToHome = goToHome,
+                loginViewModel = loginViewModel
+            )
+            Footer(Modifier.align(Alignment.BottomCenter))
         }
     }
 }
@@ -83,8 +78,8 @@ fun Logo(modifier: Modifier) {
 fun Body(goToHome: (String) -> Unit, loginViewModel: LoginViewModel) {
     val userName by loginViewModel.userName.observeAsState("")
     val password by loginViewModel.password.observeAsState("")
-    Column(modifier = Modifier
-        .fillMaxWidth(),
+    val isLoginEnable by loginViewModel.isLoginEnable.observeAsState(false)
+    Column(modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         UserName(userName) {loginViewModel.onLoginChange(
@@ -97,7 +92,7 @@ fun Body(goToHome: (String) -> Unit, loginViewModel: LoginViewModel) {
         )}
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             RegisterButton()
-            LoginButton(userName, goToHome)
+            LoginButton(userName, goToHome, isLoginEnable)
         }
         HorizontalDivider(modifier = Modifier
             .padding(18.dp),
