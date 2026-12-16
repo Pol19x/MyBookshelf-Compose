@@ -25,11 +25,9 @@ fun HomeScreen(
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(
         rememberTopAppBarState())
-    val contentIndex = rememberSaveable { mutableStateOf(0) }
+    val contentIndex = homeViewModel.contentIndex.observeAsState(0)
     val bookList = homeViewModel.bookList.observeAsState(listOf())
-    val bookListFiltered = filterBookList(bookList.value, contentIndex.value)
-    Scaffold(
-        modifier = Modifier
+    Scaffold(modifier = Modifier
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -40,12 +38,14 @@ fun HomeScreen(
                 goToEditScreen = goToEditScreen
             )
         },
-        bottomBar = { HomeNavigationBar(contentIndex.value) {
-            contentIndex.value = it }
+        bottomBar = {
+            HomeNavigationBar(contentIndex.value) {
+                homeViewModel.onContentIndexChange(it)
+            }
         },
         floatingActionButton = { HomeAddBookFAB(goToAddScreen) },
         floatingActionButtonPosition = FabPosition.Start
     ) { innerPadding ->
-        HomeContent(innerPadding, bookListFiltered)
+        HomeContent(innerPadding, bookList.value)
     }
 }
